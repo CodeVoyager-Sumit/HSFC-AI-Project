@@ -1,76 +1,191 @@
-# AI-Powered Predictive Analytics for Health Risk Assessment of Indian Astronaut Candidates (HSFC)
+# AI-Powered Predictive Analytics for Health Risk Assessment of Indian Astronaut Candidates
 
-Synthetic proof-of-concept. 15,000 candidate profiles, baseline ML risk models, a literature-anchored mission-risk
-simulation, screening tiers and intervention what-ifs. Reproduce everything with `./run_all.sh` (about 1 minute;
-needs numpy, pandas, scikit-learn, scipy, matplotlib).
+**Personalised intervention recommendation during space missions (HSFC)**
 
-## What this project is (and is not)
-- **Is:** a decision-support framework: baseline health risk (trained) → mission risk (simulated from published spaceflight rates) → screening tier → ranked interventions with quantified benefit and uncertainty.
-- **Is not:** a validated medical tool. No real astronaut or candidate records exist in the project. Indian selection criteria are not public, so thresholds are illustrative.
+A final-year B.Tech project (Computer Engineering, NIT Kurukshetra, course CSPC401). It is a **research prototype built entirely on synthetic data**. It is not a medical tool and not an official selection tool.
 
-## Architecture
+> **Live app:** `<add your streamlit.app link here after deploying>`
+
+**Team:** Sumit Agarwal (123103120), Maneesh Kumar (123103135), Petla Thanmaya Shriram (123103136)
+**Mentor:** Dr. Mohit Dua
+
+---
+
+## What it does
+
+For an astronaut candidate, the system answers four questions:
+
+1. **How healthy are they on the ground?** Calibrated machine-learning models estimate metabolic syndrome, undiagnosed diabetes, hypertension and 10-year cardiovascular risk.
+2. **What would a mission do to them?** A Monte Carlo simulation combines published spaceflight rates with the person's own profile and gives eight mission risks, each with a mean and a 5th to 95th percentile range, for any mission length from 1 to 730 days.
+3. **Where do they stand?** Rule-based screening places them in one of four tiers: **Fit, Conditional, Optimise first, Not suitable (screening)**.
+4. **What would help most?** Six interventions are re-simulated and ranked by modelled benefit. Gemini then turns the computed numbers into readable advice, with a rule-based fallback.
+
+The eight mission risks are: space motion sickness, back pain, hip T-score of -1.0 or lower at landing, urinary calcium above limit, optic disc oedema (SANS), anaemia at landing, kidney stone, and cardiac event.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    A["Synthetic population: 150,000 adults, calibrated to ICMR-INDIAB 2023"] --> B["Training set: 40,000 adults"]
+    A --> C["Candidate pool: 15,000"]
+    B --> D["Baseline ML models: MetS, diabetes, hypertension, 10-year CVD"]
+    D --> E["Mission-risk engine: Monte Carlo, 8 risks"]
+    P["Published parameters: NASA, Lang, Trudel, SANS reviews"] --> E
+    E --> F["Screening tiers"]
+    F --> G["Intervention what-if: 6 interventions ranked"]
+    G --> H["Recommendation layer: Gemini with rule-based fallback"]
+    H --> I["Streamlit app and HTML dashboard"]
 ```
-L0 Knowledge base  → published rates, thresholds, sources     src/mission_engine.py (PARAMS)
-L1 Data generator  → 40,000 adults + 15,000 candidates        src/generate_data.py
-L2 Prep            → state hold-out split, imputation         src/baseline_models.py
-L3 Baseline models → MetS, diabetes, hypertension, CVD 10-yr  src/baseline_models.py
-L4 Screening       → rule-based tiers                         src/mission_engine.py (screening, tier)
-L5 Mission engine  → Monte Carlo over parameter uncertainty   src/mission_engine.py (mission_risk)
-L6 Interventions   → counterfactual re-simulation             src/mission_engine.py (apply_intervention)
-L7 Validation      → plausibility, sensitivity, hold-out      src/run_pipeline.py
-L8 Dashboard       → outputs/dashboard.html                   src/build_dashboard.py
+
+| Step | What happens | Code |
+| --- | --- | --- |
+| 1-2 | Generate the synthetic population, the 40,000-person training set and the 15,000-candidate pool | `src/generate_data.py` |
+| 3 | Train and test four calibrated baseline models on states unseen in training | `src/baseline_models.py` |
+| 4 | Mission-risk engine: published rate, person-level modifier, 1,000 random draws, time scaling | `src/mission_engine.py` |
+| 5 | Hard and optimise flags, then the four tiers | `src/mission_engine.py` |
+| 6 | Interventions re-simulated and ranked | `src/mission_engine.py` |
+| 7 | Structured advice from Gemini, or rule-based text | `src/llm_recommend.py` |
+| 8 | Streamlit app (single candidate, CSV batch, report download) | `src/app.py`, `src/app_core.py`, `src/report.py` |
+| 9 | Whole-pool run, sensitivity, plausibility check and dashboard | `src/run_pipeline.py`, `src/build_dashboard.py` |
+
+## Quick start
+
+Tested on Python 3.13.
+
+```bash
+pip install -r requirements.txt
+cd src
+python generate_data.py --out ../data     # Steps 1-2: data (seed 2026)
+python baseline_models.py                 # Step 3: baseline models and metrics
+python run_pipeline.py                    # Steps 4-6, validation: all 15,000 candidates
+python build_dashboard.py                 # Step 9: outputs/dashboard.html
+streamlit run app.py                      # Steps 7-8: the app
 ```
 
-## Data (Layer 1)
-- `data/astronaut_candidate_pool_synthetic.csv`: 15,000 candidates, selected from 68,948 eligible of a 150,000-adult synthetic population (age 25-40, no known diabetes or treated hypertension, BMI 18.5-32, eGFR >= 60, with self-selection weights favouring pilot/military, medical, science/engineering backgrounds, active and leaner applicants). 27 states/UTs, 6 zones.
-- `data/indian_adult_population_synthetic.csv`: 40,000 adults aged 20-60 used to train the baseline models.
-- Calibrated to ICMR-INDIAB 2023: diabetes 11.4%, prediabetes 15.3%, hypertension 35.5%, general obesity 28.6%, abdominal obesity 39.5%, dyslipidaemia 81.2% (all matched to 0.1 pp). Anaemia roughly anchored to NFHS-5 (women 57%, men 27.5%).
-- Not calibrated: metabolic syndrome (44% in the general population, probably high), state-level differences, all correlations and selection weights.
-- Labels come from TRUE values; models see RECORDED values with measurement noise and 2-22% missingness (`true_*` columns are kept only for validation).
-- See `data/validation_report.md`.
+On Windows use `python`; if that is not recognised, try `py`. The data, models, pipeline and dashboard steps take roughly a minute in total. `generate_data.py` and the others use relative paths, so run them from the `src` folder.
 
-## Baseline models (Layer 3), tested on six states never seen in training
-| Task | Reference (age+sex+BMI) | Best model AUROC | Notes |
-|---|---|---|---|
-| Metabolic syndrome | 0.87 | 0.87 | predicted without waist, BP, glucose, TG, HDL |
-| Diabetes (undiagnosed) | 0.78 | 0.78 | predicted without glucose / HbA1c |
-| Hypertension | 0.77 | 0.77 | predicted without BP |
-| CVD event, 10 years | 0.72 | 0.74-0.75 | ceiling ("oracle", true risk) = 0.76, because outcomes are random |
+Notes:
+- `data/` and `outputs/` are already included in the repository, so you can run only the last command to try the app.
+- The app trains its own copy of the four baseline models from `data/indian_adult_population_synthetic.csv` the first time it starts (about 20 seconds, then cached).
+- Open `outputs/dashboard.html` in a browser to see the whole-pool results.
 
-Honest reading: the models match but barely beat the simple age+sex+BMI reference, because the synthetic relationships are mostly smooth. The value of ML here is the calibrated, explainable pipeline, not a large accuracy gain. Nothing reaches 100%.
+## The app
 
-## Mission-risk engine (Layers 5-6)
-Eight outcomes: space motion sickness, back pain, extra hip bone loss (T <= -1.0), urinary calcium above limit, kidney-stone event, optic disc oedema (SANS), anaemia at landing, cardiac event. Three missions: 7, 180 and 365 days. 200 draws of every uncertain parameter give a mean and 5th-95th percentile per candidate. All parameters and sources are in `PARAMS` in `src/mission_engine.py` and in the dashboard (section 8). Entries marked [A] are assumptions.
+- **Single candidate:** enter the measurements, choose the mission length (7, 180, 365 days or custom), and press Assess. You get the screening tier, four baseline risks, eight mission risks with ranges, flagged findings, ranked interventions, written recommendations and a downloadable Markdown report. Optional labs can be left blank and are listed as "not measured".
+- **CSV batch:** download the template, fill one row per candidate and upload. Rows are checked, bad rows are listed with the reason, and the rest get a tier, mission risks and the best intervention. You get a filterable table, a group summary and a CSV download. Gemini is not called for the whole file, only for a row opened in the single view.
+- **Demo files:** `demo/demo_1_showcase.csv` (40 hand-designed profiles covering every tier and flag) and `demo/demo_2_cohort.csv` (a sample of the candidate pool plus a few deliberately flawed `TEST-` rows to show the upload checks).
 
-### Published figures used
-| Quantity | Value | Source |
-|---|---|---|
-| Space motion sickness | 40% (shuttle STS-1..94); ~70% (NASA) | NASA NTRS 20110020471; NTRS 20040089364 |
-| In-flight back pain | 53% | NASA NTRS 20090019566 |
-| Kidney-stone event, 6-month ISS | 0.07-0.18% per mission; Mars 3 yr 1.9% | Goodenow-Gavrilov et al., NASA NTRS 20170004709 |
-| Urine calcium 183 -> 234 mg/d; hypercalciuria 20.8 -> 38.9% | shuttle crews, post-flight | same |
-| Optic disc oedema after long flights | ~15% (0/12 short missions in one comparison) | SANS review, PMC7005826 |
-| Hb fall 8.8%; 5/13 anaemic 4 days after landing; haemolysis +54% | 14 astronauts, 6 months | Trudel et al. 2022, PMC8799460 |
-| Bone: disqualify T <= -2.5; in-flight goal >= 95% of pre-flight hip/spine BMD; vitamin D optimum 35-90 ng/mL | | NASA OCHMO TB-030; OCHMO-STD-100.1A |
-| NASA IMM overview (probabilistic model, ~100 conditions, outputs TME / CHI / evacuation / LOCL) | | nasa.gov IMM overview; Antonsen et al. 2022 |
+### Gemini recommendations (optional)
 
-Could not verify (use with care): hip BMD loss ~1-1.5 %/month (Lang et al. 2004; recalled, the abstract page was blocked) and the SANS 15% figure, which the review attributes to a personal communication.
+`src/llm_recommend.py` sends the computed results and a fixed evidence list (E1 to E9) to Google Gemini, which only writes the wording. It never decides a number, and it may cite only the evidence list. If there is no key, or the call fails, the app shows rule-based advice instead.
 
-## Results (180-day mission, 15,000 synthetic candidates)
-- Tiers: Fit 3.6%, Conditional 33.3%, Optimise first 51.5%, Not suitable at screening 11.6%. Most candidates are not "unfit" but have common correctable findings: vitamin D < 20 ng/mL (50%), anaemia (37% of the pool: about 58% of women and 27% of men, by construction from NFHS-5), BP in the stage-1 range or above (22%), weight (10%), lipids (12%), borderline glucose (13%).
-- The simulation reproduces its published inputs (SMS 54%, back pain 54%, ODE 15% at 6 months and 1.3% at 7 days) and gives plausible bone loss (3.1% at 6 months with countermeasure). Urinary calcium above limit rises 26% -> 31% against the published 20.8% -> 38.9% (our thresholds are sex-specific: 300 mg/d men, 250 women).
-- Largest uncertainties (tornado): urinary calcium rise in flight, motion-sickness rate, back-pain rate, optic disc oedema rate.
-- Interventions (effect sizes assumed): iron correction (largest drop in expected conditions among those treated), low sodium/protein diet, bone-loading training, vitamin D; hydration and weight/fitness mainly lower serious-event risk (stone, cardiac).
+Locally, copy `.env.example` to `.env` in the project root and set:
 
-## Known weaknesses
-1. Person-level modifiers and time courses are assumptions; sensitivity analysis shows their influence but cannot validate them.
-2. Selection tiers use illustrative thresholds, not the official Indian criteria.
-3. Regional differences are assumed shifts around national prevalences.
-4. The pool has a very low "Fit" share because Indian baseline vitamin D and haemoglobin are poor; a real applicant pool is pre-screened differently.
-5. Not modelled: psychology, vision, hearing, radiation, sleep, fitness tests.
+```
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
 
-## Next steps
-Replace assumed modifiers with literature-derived effect sizes (systematic table), test the baseline models on a real public dataset (NHANES or NFHS-5 microdata) as a transfer check, compare the generator with SDV, add conformal prediction intervals, and seek ethics-approved aggregate data from IAM/HSFC.
+Never commit `.env`. It is listed in `.gitignore`. The candidate's measurements (no name or ID) are sent to Google's API, which is fine for synthetic data but would need consent and a privacy review for real patients.
 
-## Files
-`data/` datasets + validation report · `outputs/` candidate-level results (`candidate_screening_and_mission_risk.csv`), model metrics, intervention effects, sensitivity, plausibility, `dashboard.html` · `src/` all code.
+## Deploy on Streamlit Community Cloud
+
+1. Push this repository to GitHub.
+2. At share.streamlit.io, choose **Create app** and enter the repository, branch `main`, and main file path **`src/app.py`**.
+3. Under **Advanced settings**, choose a Python version and paste your secrets in TOML form:
+
+```toml
+GEMINI_API_KEY = "your-key"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+```
+
+`requirements.txt` at the repository root is picked up automatically. Without the secrets, the app still works and shows rule-based advice.
+
+## Data
+
+- `data/indian_adult_population_synthetic.csv`: 40,000 synthetic adults aged 20 to 60, used to train the baseline models.
+- `data/astronaut_candidate_pool_synthetic.csv`: 15,000 candidates selected from 68,948 eligible adults of a 150,000-adult population (age 25-40, no known diabetes or treated hypertension, BMI 18.5-32, eGFR 60 or more, with selection weights favouring pilot/military, medical, engineering and science backgrounds, active and leaner applicants).
+- Six prevalences are calibrated to ICMR-INDIAB 2023 (diabetes 11.4%, prediabetes 15.3%, hypertension 35.5%, general obesity 28.6%, abdominal obesity 39.5%, dyslipidaemia 81.2%). See `data/validation_report.md`.
+- **Everything else is an assumption:** the other coefficients, state differences, correlations and selection weights. Metabolic syndrome is not calibrated.
+- Each person has hidden **true** values that generate the labels, and **recorded** values with measurement noise and missing labs that the models and screening see. The `true_*` columns are kept for validation only.
+
+## Results
+
+### Baseline models (six held-out states, n = 9,275, gradient boosting, the deployed model)
+
+| Task | Age + sex + BMI reference (AUROC) | Gradient boosting (AUROC) | Calibration error (ECE) |
+| --- | --- | --- | --- |
+| Metabolic syndrome | 0.874 | 0.874 | 0.009 |
+| Undiagnosed diabetes | 0.781 | 0.781 | 0.009 |
+| Hypertension | 0.772 | 0.771 | 0.014 |
+| 10-year CVD | 0.724 | 0.741 (ceiling with true risk: 0.757) | 0.006 |
+
+The defining measurements are removed from each model's inputs. The models match the simple reference on three tasks and are slightly ahead on CVD, so the value here is a calibrated, explainable pipeline and not a large accuracy gain. Full results for all models are in `outputs/baseline_model_metrics.csv`.
+
+### Screening tiers (15,000 candidates, 180-day mission)
+
+| Fit | Conditional | Optimise first | Not suitable (screening) |
+| --- | --- | --- | --- |
+| 3.6% | 33.3% | 51.5% | 11.6% |
+
+"Optimise first" means the findings are common and fixable (for example low vitamin D, low haemoglobin, raised blood pressure). It does not mean rejected.
+
+### Checks on the simulation
+
+- **Plausibility:** the engine reproduces its published inputs (motion sickness 54%, back pain 54%, optic disc oedema about 15% at 6 months). It does not match everywhere: urinary calcium above limit rises from 26% to 31% against 20.8% to 38.9% published, and 7-day optic disc oedema is 1.3% against about 0% published. Several matches are by construction, so this is a consistency check and not independent validation.
+- **Sensitivity (one parameter at a time):** the largest influences are the urinary calcium rise in flight, the motion sickness rate, the back pain rate and the optic disc oedema rate.
+
+## Repository layout
+
+```
+.
+├── README.md
+├── requirements.txt
+├── run_all.sh              # data, models, pipeline, dashboard (bash)
+├── .env.example            # copy to .env and add your Gemini key
+├── data/                   # synthetic datasets and validation report
+├── outputs/                # model metrics, candidate-level results, dashboard.html
+├── demo/                   # two CSV files for the app's batch mode
+└── src/
+    ├── generate_data.py
+    ├── baseline_models.py
+    ├── mission_engine.py   # parameters, screening, mission risks, interventions
+    ├── run_pipeline.py
+    ├── build_dashboard.py
+    ├── app_core.py         # back-end for the app
+    ├── app.py              # Streamlit interface
+    ├── llm_recommend.py    # Gemini advice and rule-based fallback
+    └── report.py
+```
+
+## Reproducibility
+
+The data generator uses seed 2026. The app uses 1,000 Monte Carlo draws with seed 7. The whole-pool pipeline uses 200 draws to save time, so tier counts in the app can differ slightly from the dashboard.
+
+## Limitations
+
+1. **No real astronaut or candidate records exist in this project.** All results are about the method, not about real people.
+2. The person-level modifiers, time curves for optic disc oedema and anaemia, countermeasure efficacy, cardiac stress factor and intervention effect sizes are **assumptions** (marked `[A]` in `PARAMS` in `src/mission_engine.py`). The sensitivity analysis shows their influence but cannot validate them.
+3. Screening thresholds are illustrative. Indian selection criteria are not public.
+4. The weight of 40 that counts one serious event as 40 ordinary conditions in the intervention ranking is a judgement choice with no published source.
+5. Two published inputs are weaker than the rest: the hip bone loss of about 1-1.5% per month (Lang et al. 2004) could not be verified here, and the 15% optic disc oedema figure is attributed in the review to a personal communication.
+6. Open items: a past kidney stone raises stone risk but has no screening flag, HbA1c of 5.7-6.4 alone is not flagged, and step thresholds (urine volume 1.5 L, vitamin D 20 and 35) make results jump at the cut-off.
+7. Not modelled: psychology, vision, hearing, radiation, sleep and fitness tests.
+8. The Gemini call has been tested with mock responses only, not a live request from the development environment.
+
+## Main published sources
+
+- NASA NTRS 20110020471 and 20040089364 (space motion sickness); NTRS 20090019566 (in-flight back pain)
+- Goodenow-Gavrilov et al., NASA NTRS 20170004709 (kidney-stone model, urinary calcium)
+- Trudel et al. 2022, PMC8799460 (anaemia after 6-month missions)
+- SANS review, PMC7005826 (optic disc oedema)
+- NASA OCHMO TB-030 and OCHMO-STD-100.1A (bone and vitamin D standards)
+- Lang et al. 2004 (bone loss), see limitation 5
+- Antonsen et al. 2022 and the NASA Integrated Medical Model overview
+- ICMR-INDIAB 2023 (prevalence calibration); NFHS-5 (anaemia anchor)
+
+The full parameter table with each value's source is in the dashboard (section 8) and in `PARAMS`.
+
+## License
+
+No license has been chosen yet. Add a `LICENSE` file if you want others to reuse the code.
