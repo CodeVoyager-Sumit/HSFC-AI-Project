@@ -1,0 +1,14 @@
+# Copy this file to ".env" (same folder as README.md / requirements.txt) and fill in your key.
+# Never share the .env file or commit it to Git.
+
+# Which provider: gemini | openai | groq | openrouter | github | anthropic
+LLM_PROVIDER=gemini
+
+# Your API key for that provider
+LLM_API_KEY=PASTE_YOUR_KEY_HERE
+
+# Model name (check your provider's current model list)
+LLM_MODEL=gemini-3.5-flash-lite
+
+# Optional: only set if the provider's address differs from the built-in default
+# LLM_BASE_URL=

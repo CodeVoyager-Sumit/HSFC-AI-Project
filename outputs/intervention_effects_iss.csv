@@ -1,0 +1,7 @@
+intervention,n_affected,pct_pool_affected,reduction_expected_conditions_affected,reduction_p_bone_affected,reduction_p_anaemia_affected,reduction_p_hypercalciuria_affected,rel_reduction_serious_event_pct_affected,pct_affected_moving_to_better_tier
+Vitamin D repletion (to >=35 ng/mL),13546,90.3,0.014,0.014,0.0,0.0,0.0,3.7
+Hydration target (2.5 L urine/day),11356,75.7,0.0,0.0,0.0,0.0,9.3,1.9
+Iron / anaemia correction (+1.0 g/dL if low),5735,38.2,0.079,0.0,0.079,0.0,0.0,6.1
+"Weight and fitness programme (BMI -2, waist -5 cm, SBP -4)",3753,25.0,0.0,0.0,0.0,0.0,8.5,17.2
+Bone-loading resistance training (+0.3 T-score),15000,100.0,0.025,0.025,0.0,0.0,0.0,7.3
+"Lower sodium / protein diet (urine Ca -10%, uric acid -0.5)",14799,98.7,0.052,0.0,0.0,0.052,1.7,0.6

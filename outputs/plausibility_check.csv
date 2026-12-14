@@ -1,0 +1,9 @@
+quantity,published,model
+Space motion sickness (any scenario),40-70%,54%
+In-flight back pain,~53%,54%
+"Optic disc oedema, 6 months",~15%,15%
+"Optic disc oedema, 7 days",~0% (0/12 short missions),1.3%
+"Stone event, 6 months (average candidate)",0.07-0.18%,0.18% (higher: our pool has more risk factors than the NASA average)
+Hb fall at 6 months (mean),8.8%,8.8% by construction (input)
+"Hip BMD loss at 6 months, with countermeasure",NASA requires <=5%,3.1% (assumed countermeasure efficacy)
+Hypercalciuria baseline vs in-flight,"20.8% -> 38.9% (shuttle, post-flight)",26% (7 d) -> 31% (180 d)

@@ -1,0 +1,33 @@
+task,feature,auroc_drop
+Metabolic syndrome,bmi,0.3091
+Metabolic syndrome,age,0.0211
+Metabolic syndrome,sex_M,0.0121
+Metabolic syndrome,activity,0.0011
+Metabolic syndrome,ldl,0.0007
+Metabolic syndrome,urban,0.0006
+Metabolic syndrome,family_hx_cvd,0.0003
+Metabolic syndrome,hb,0.0003
+Diabetes (undiagnosed),bmi,0.0705
+Diabetes (undiagnosed),age,0.057
+Diabetes (undiagnosed),waist_cm,0.0124
+Diabetes (undiagnosed),tg,0.0028
+Diabetes (undiagnosed),zone_South,0.0016
+Diabetes (undiagnosed),sbp,0.0014
+Diabetes (undiagnosed),egfr,0.0011
+Diabetes (undiagnosed),family_hx_cvd,0.0009
+Hypertension,age,0.1812
+Hypertension,bmi,0.0127
+Hypertension,waist_cm,0.0083
+Hypertension,sex_M,0.003
+Hypertension,tobacco,0.0014
+Hypertension,zone_South,0.0006
+Hypertension,zone_East,0.0006
+Hypertension,hdl,0.0006
+CVD event (10-yr),age,0.1235
+CVD event (10-yr),tobacco,0.0097
+CVD event (10-yr),fpg,0.007
+CVD event (10-yr),sbp,0.006
+CVD event (10-yr),family_hx_cvd,0.0058
+CVD event (10-yr),hb,0.003
+CVD event (10-yr),ldl,0.0028
+CVD event (10-yr),waist_cm,0.0022

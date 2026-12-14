@@ -1,0 +1,23 @@
+{
+ "tiers": {
+  "Short LEO (7 days)": {
+   "Optimise first": 7748,
+   "Conditional": 4661,
+   "Not suitable (screening)": 1716,
+   "Fit": 875
+  },
+  "ISS-type (180 days)": {
+   "Optimise first": 7748,
+   "Conditional": 5001,
+   "Not suitable (screening)": 1716,
+   "Fit": 535
+  },
+  "Long (365 days)": {
+   "Optimise first": 7748,
+   "Conditional": 5165,
+   "Not suitable (screening)": 1716,
+   "Fit": 371
+  }
+ },
+ "n": 15000
+}

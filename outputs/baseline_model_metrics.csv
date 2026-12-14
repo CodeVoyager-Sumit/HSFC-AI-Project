@@ -1,0 +1,31 @@
+task,model,split,n,prevalence,accuracy,auroc,pr_auc,brier,ece
+Metabolic syndrome,Age+sex+BMI only (reference),held-out states,9275,44.13,0.795,0.874,0.851,0.1425,0.0133
+Metabolic syndrome,Logistic regression,held-out states,9275,44.13,0.794,0.875,0.852,0.142,0.0133
+Metabolic syndrome,Logistic regression,candidate pool,15000,27.61,0.799,0.829,0.673,0.1403,0.0089
+Metabolic syndrome,Random forest,held-out states,9275,44.13,0.792,0.87,0.845,0.1463,0.0366
+Metabolic syndrome,Random forest,candidate pool,15000,27.61,0.802,0.836,0.678,0.1397,0.0348
+Metabolic syndrome,Gradient boosting,held-out states,9275,44.13,0.793,0.874,0.851,0.1424,0.0083
+Metabolic syndrome,Gradient boosting,candidate pool,15000,27.61,0.799,0.831,0.671,0.1402,0.0091
+Diabetes (undiagnosed),Age+sex+BMI only (reference),held-out states,9275,11.82,0.885,0.781,0.358,0.09,0.0106
+Diabetes (undiagnosed),Logistic regression,held-out states,9275,11.82,0.885,0.779,0.358,0.0901,0.0071
+Diabetes (undiagnosed),Logistic regression,candidate pool,15000,3.47,0.965,0.676,0.083,0.0341,0.0277
+Diabetes (undiagnosed),Random forest,held-out states,9275,11.82,0.884,0.776,0.355,0.0906,0.0134
+Diabetes (undiagnosed),Random forest,candidate pool,15000,3.47,0.965,0.723,0.104,0.0334,0.0288
+Diabetes (undiagnosed),Gradient boosting,held-out states,9275,11.82,0.885,0.781,0.36,0.09,0.01
+Diabetes (undiagnosed),Gradient boosting,candidate pool,15000,3.47,0.965,0.677,0.079,0.0341,0.0276
+Hypertension,Age+sex+BMI only (reference),held-out states,9275,35.9,0.729,0.772,0.65,0.1816,0.008
+Hypertension,Logistic regression,held-out states,9275,35.9,0.727,0.773,0.65,0.1813,0.0087
+Hypertension,Logistic regression,candidate pool,15000,19.51,0.802,0.664,0.323,0.1509,0.0461
+Hypertension,Random forest,held-out states,9275,35.9,0.726,0.769,0.645,0.1829,0.0152
+Hypertension,Random forest,candidate pool,15000,19.51,0.807,0.702,0.366,0.146,0.0464
+Hypertension,Gradient boosting,held-out states,9275,35.9,0.727,0.771,0.647,0.1821,0.0128
+Hypertension,Gradient boosting,candidate pool,15000,19.51,0.803,0.667,0.326,0.1505,0.0461
+CVD event (10-yr),Age+sex+BMI only (reference),held-out states,9275,4.82,0.952,0.724,0.121,0.0443,0.0058
+CVD event (10-yr),"Oracle (true risk, ceiling)",held-out states,9275,4.82,0.951,0.757,0.157,0.0434,0.0078
+CVD event (10-yr),"Oracle (true risk, ceiling)",candidate pool,15000,2.08,0.979,0.686,0.049,0.0202,0.0035
+CVD event (10-yr),Logistic regression,held-out states,9275,4.82,0.952,0.746,0.139,0.0439,0.0072
+CVD event (10-yr),Logistic regression,candidate pool,15000,2.08,0.979,0.664,0.041,0.0202,0.0037
+CVD event (10-yr),Random forest,held-out states,9275,4.82,0.952,0.733,0.137,0.0439,0.0052
+CVD event (10-yr),Random forest,candidate pool,15000,2.08,0.979,0.714,0.121,0.0198,0.0089
+CVD event (10-yr),Gradient boosting,held-out states,9275,4.82,0.951,0.741,0.134,0.0441,0.0063
+CVD event (10-yr),Gradient boosting,candidate pool,15000,2.08,0.979,0.673,0.049,0.0202,0.0053
